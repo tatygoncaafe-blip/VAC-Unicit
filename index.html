@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Teste VAC UniCIT — Estilo de Aprendizagem | Unicit</title>
+  <style>
+    :root {
+      --primary: #6b4eff;
+      --secondary: #8f7bff;
+      --bg-gradient: linear-gradient(135deg, #6b4eff 0%, #8f7bff 100%);
+      --card-bg: #ffffff;
+      --text: #1e1b4b;
+      --muted: #6b7280;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px;
+    }
+
+    .container {
+      max-width: 950px;
+      width: 100%;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      padding: 32px;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    header img {
+      height: 50px;
+    }
+
+    h1 {
+      font-size: 24px;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    p.lead {
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .q {
+      margin-bottom: 20px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #f9f9ff;
+      border: 1px solid #e5e5ff;
+    }
+
+    .q p {
+      margin: 0 0 10px;
+      font-weight: 500;
+    }
+
+    .answers label {
+      display: block;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 5px 0;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.2s;
+    }
+
+    .answers label:hover {
+      border-color: var(--primary);
+      background: #f0f0ff;
+    }
+
+    input[type=number] {
+      width: 50px;
+      text-align: center;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-right: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    button.primary:hover {
+      background: var(--secondary);
+    }
+
+    button.secondary {
+      background: #f0f0ff;
+      color: var(--text);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .results {
+      margin-top: 24px;
+      background: #f9f9ff;
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img src="https://upload.wikimedia.org/wikipedia/commons/a/a6/Logo_placeholder.png" alt="Logo Unicit" />
+      <div>
+        <h1>Teste VAC — Estilo de Aprendizagem</h1>
+        <p class="lead">Atribua 3 para a opção que mais combina com você, 2 para a próxima melhor e 1 para a que menos combina.</p>
+      </div>
+    </header>
+
+    <form id="vacForm">
+      <div id="questionsContainer"></div>
+
+      <div class="controls">
+        <button type="button" id="checkBtn" class="primary">Ver resultado</button>
+        <button type="button" id="resetBtn" class="secondary">Limpar</button>
+      </div>
+
+      <div class="results" id="results" aria-live="polite"></div>
+    </form>
+
+    <footer>
+      © Unicit — Diagnóstico de Estilos de Aprendizagem baseado na metodologia VAC.
+    </footer>
+  </div>
+
+  <script>
+  const questions = [
+    ['Quando lhe apresentam uma pessoa:', 'Pra você é suficiente vê-la para saber como é. (Visual)', 'Precisa falar com ela uns minutos para conhecê-la. (Auditivo)', 'Basta lhe dar um aperto de mão para saber com quem está lidando. (Cinestésico)'],
+    ['Diante de uma entrevista importante:', 'Tem visto fotos dessa pessoa ou lido o que ela escreve. (Visual)', 'Leva preparado tudo o que vai dizer. (Auditivo)', 'Preocupa-se se se sentirá bem durante a entrevista. (Cinestésico)'],
+    ['Nos seus momentos livres prefere:', 'Ver TV. (Visual)', 'Escutar música. (Auditivo)', 'Praticar esportes ou se reunir com amigos. (Cinestésico)'],
+    ['Diante de um automóvel:', 'Comprou pelo design. (Visual)', 'Atento aos ruídos do motor. (Auditivo)', 'Prefere conforto e velocidade. (Cinestésico)'],
+    ['Quando vai comer em um restaurante:', 'Escolhe pela aparência e cor dos pratos. (Visual)', 'Prefere ambientes silenciosos. (Auditivo)', 'Escolhe pelo sabor e cheiro dos pratos. (Cinestésico)'],
+    ['Diante do seu chefe:', 'Prefere que as instruções sejam por escrito. (Visual)', 'Prefere que lhe diga as coisas. (Auditivo)', 'Valoriza um ambiente agradável. (Cinestésico)'],
+    ['Em geral:', 'Gosta de observar os outros. (Visual)', 'Fala consigo mesmo em voz alta. (Auditivo)', 'Não consegue ficar parado por muito tempo. (Cinestésico)'],
+    ['Com um amigo:', 'Fixa-se na expressão do rosto. (Visual)', 'Fixa-se no tom da voz. (Auditivo)', 'Fixa-se na atitude. (Cinestésico)'],
+    ['Quando recebe uma carta:', 'Prefere ler você mesmo. (Visual)', 'Volta a relê-la mentalmente. (Auditivo)', 'Valoriza o cheiro e textura do papel. (Cinestésico)'],
+    ['Pense no que fez ontem:', 'Imagens vêm à mente. (Visual)', 'Palavras vêm à mente. (Auditivo)', 'Sentimentos vêm à mente. (Cinestésico)']
+  ];
+
+  const container = document.getElementById('questionsContainer');
+  questions.forEach((q, idx) => {
+    const div = document.createElement('div');
+    div.className = 'q';
+    div.innerHTML = `<p><strong>${idx+1}. ${q[0]}</strong></p>
+      <div class="answers">
+        <label><input type="number" min="1" max="3" name="q${idx+1}-a" placeholder="0"> ${q[1]}</label>
+        <label><input type="number" min="1" max="3" name="q${idx+1}-b" placeholder="0"> ${q[2]}</label>
+        <label><input type="number" min="1" max="3" name="q${idx+1}-c" placeholder="0"> ${q[3]}</label>
+      </div>`;
+    container.appendChild(div);
+  });
+
+  document.getElementById('checkBtn').addEventListener('click', () => {
+    let visual=0,auditivo=0,cines=0;
+    questions.forEach((q,idx)=>{
+      visual += Number(document.querySelector(`[name='q${idx+1}-a']`).value)||0;
+      auditivo += Number(document.querySelector(`[name='q${idx+1}-b']`).value)||0;
+      cines += Number(document.querySelector(`[name='q${idx+1}-c']`).value)||0;
+    });
+
+    const total = visual+auditivo+cines;
+    if(total===0){document.getElementById('results').innerHTML='<p>Preencha o teste antes de ver o resultado.</p>';return;}
+
+    const max = Math.max(visual,auditivo,cines);
+    let perfil = '';
+    if(visual===max) perfil += 'Visual ';
+    if(auditivo===max) perfil += 'Auditivo ';
+    if(cines===max) perfil += 'Cinestésico ';
+
+    document.getElementById('results').innerHTML = `
+      <h3>Resultado:</h3>
+      <p><strong>Visual:</strong> ${visual} pontos</p>
+      <p><strong>Auditivo:</strong> ${auditivo} pontos</p>
+      <p><strong>Cinestésico:</strong> ${cines} pontos</p>
+      <h4>Seu perfil predominante: ${perfil}</h4>
+      <div class='recommend'><strong>Interpretação:</strong>
+        <ul>
+          <li><strong>Visual:</strong> Aprende melhor com imagens, esquemas e leitura.</li>
+          <li><strong>Auditivo:</strong> Aprende melhor ouvindo e debatendo ideias.</li>
+          <li><strong>Cinestésico:</strong> Aprende melhor com movimento, prática e experiências concretas.</li>
+        </ul>
+      </div>`;
+  });
+
+  document.getElementById('resetBtn').addEventListener('click',()=>{
+    document.getElementById('vacForm').reset();
+    document.getElementById('results').innerHTML='';
+  });
+  </script>
+</body>
+</html>
